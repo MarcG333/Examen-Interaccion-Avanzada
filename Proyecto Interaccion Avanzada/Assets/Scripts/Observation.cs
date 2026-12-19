@@ -1,0 +1,43 @@
+using UnityEngine;
+
+public class Observation
+{
+    public GameState gameState;
+    public Dungeon dungeon;
+    private int rowPly;
+    private int colPly;
+
+    public Observation(GameState gameState){
+        this.gameState = gameState;
+        dungeon = gameState.dungeon;
+        int[] posPly = gameState.GetPlyPosition();
+        rowPly = posPly[0];
+        colPly = posPly[1];
+    }
+
+    public int[] GetPlyPosition(){
+        return new int[] { rowPly, colPly };
+    }
+
+    public int[] GetMazeSize(){
+        return new int[] { dungeon.numberRows, dungeon.numberCols };;
+    }
+
+    public Action[] GetListOfActions(){
+        Action up = new Action();
+        Action right = new Action();
+        Action down = new Action();
+        Action left = new Action();
+
+        up.SetUp();
+        right.SetRight();
+        down.SetDown(); 
+        left.SetLeft();
+
+        return new Action[] {up, right, down, left};
+    }
+
+    public int GetNumberActions(){
+        return GetListOfActions().Length;
+    }
+}
