@@ -10,7 +10,9 @@ public class BSPNode
     public BSPNode childRight;
     public int[] roomCenter;
 
-    public BSPNode(int x, int y, int width, int height, BSPNode childLeft, BSPNode childRight, int[] roomCenter){
+    public int roomType;
+
+    public BSPNode(int x, int y, int width, int height, BSPNode childLeft, BSPNode childRight, int[] roomCenter, int roomType){
         this.x = x;
         this.y = y;
         this.width = width;
@@ -18,6 +20,7 @@ public class BSPNode
         this.childLeft = childLeft;
         this.childRight = childRight;
         this.roomCenter = roomCenter;
+        this.roomType = roomType;
     }
 
     public bool IsLeaf(){

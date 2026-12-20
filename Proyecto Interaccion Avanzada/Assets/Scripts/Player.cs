@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
+    public GameManager gameManager;
+
     public Action Think(Observation obs){
         Action[] listActions = obs.GetListOfActions();
         
@@ -26,5 +28,15 @@ public class Player : MonoBehaviour
         }
 
         return null;
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Coin"))
+        {
+            GameObject obj = collision.gameObject;
+            gameManager.IncreaseCoins();
+            Destroy(obj);
+        }
     }
 }

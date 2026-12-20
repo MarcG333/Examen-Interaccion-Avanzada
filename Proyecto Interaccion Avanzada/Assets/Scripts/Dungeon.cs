@@ -8,6 +8,10 @@ public class Dungeon : MonoBehaviour
     public TileBase[] tiles;
     public CameraMovement camera;
 
+    [Header("Objects")]
+    public GameObject coin;
+    public GameObject enemy;
+
     private int[,] cell = {};
 
     private int[,] lastSolution;
@@ -25,10 +29,14 @@ public class Dungeon : MonoBehaviour
     private BSPNode root;
     private System.Random rng;
     private int numberRooms;
-    private bool startRoom;
 
     public void GenerateDungeon(){
         cell = Generate();
+    }
+
+    public int[,] GetDungeonCells()
+    {
+        return cell;
     }
 
     //================================================
@@ -37,6 +45,15 @@ public class Dungeon : MonoBehaviour
     //  1 - Inicio
     //  2 - Oro
     //  3 - Pared
+    //  4 - Enemigos
+    //================================================
+
+    //================================================
+    //Significado tipo de habitación
+    //  0 - Vacío
+    //  1 - Inicio
+    //  2 - Oro
+    //  4 - Enemigos
     //================================================
 
     //================================================
@@ -89,6 +106,30 @@ public class Dungeon : MonoBehaviour
                 if (id >= 0 && id < tiles.Length && tiles[id] != null)
                 {
                     tilemap.SetTile(new Vector3Int(x, -y, 0), tiles[id]);
+
+                    if(id == 2)
+                    {
+                        Vector3 position = GetWorldPosition(y, x);
+                        position = new Vector3(position.x, position.y, -1);
+
+                        Instantiate(
+                            coin,
+                            position,
+                            Quaternion.identity
+                        );
+                    }
+                    else if(id == 4)
+                    {
+                        Vector3 position = GetWorldPosition(y, x);
+                        position = new Vector3(position.x, position.y, -1);
+
+                        Instantiate(
+                            enemy,
+                            position,
+                            Quaternion.identity
+                        );
+                    }
+
                 }
             }
         }
@@ -105,7 +146,6 @@ public class Dungeon : MonoBehaviour
     private int[,] Generate(){
         //Inicializar variables
         numberRooms = 0;
-        startRoom = true;
         rng = new System.Random();
         
         solution = new int[numberRows, numberCols];
@@ -117,14 +157,14 @@ public class Dungeon : MonoBehaviour
             }
         }
 
-        root = new BSPNode(0,0,numberCols,numberRows,null,null,null);
+        root = new BSPNode(0,0,numberCols,numberRows,null,null,null,0);
         //================
         
         //Llamar a funciones
         Split(root);
         CreateRooms(root);
         ConnectRooms(root);
-        CreateStart(root);
+        CreateRoomTypes(root);
         //================
 
         lastSolution = solution;
@@ -171,12 +211,12 @@ public class Dungeon : MonoBehaviour
         //Spliteacion del eje
         if(splitX){
             int splitPos = rng.Next(minLeafSize, node.width - minLeafSize);
-            node.childLeft = new BSPNode(node.x, node.y, splitPos, node.height, null, null, null);
-            node.childRight = new BSPNode(node.x + splitPos, node.y, node.width - splitPos, node.height, null, null, null);
+            node.childLeft = new BSPNode(node.x, node.y, splitPos, node.height, null, null, null, 0);
+            node.childRight = new BSPNode(node.x + splitPos, node.y, node.width - splitPos, node.height, null, null, null, 0);
         }else{
             int splitPos = rng.Next(minLeafSize, node.height - minLeafSize);
-            node.childLeft = new BSPNode(node.x, node.y, node.width, splitPos, null, null, null);
-            node.childRight = new BSPNode(node.x, node.y + splitPos, node.width, node.height - splitPos, null, null, null);
+            node.childLeft = new BSPNode(node.x, node.y, node.width, splitPos, null, null, null, 0);
+            node.childRight = new BSPNode(node.x, node.y + splitPos, node.width, node.height - splitPos, null, null, null, 0);
         }
 
         Split(node.childLeft);
@@ -214,12 +254,31 @@ public class Dungeon : MonoBehaviour
             }
         }
 
-        //Guardar posiciones de cada nodo
+        //Guardar posiciones de cada nodo y asignarles tipo
         node.x = roomX;
         node.y = roomY;
         node.width = roomWidth;
         node.height = roomHeight;
         node.roomCenter = new int[] {roomX+roomWidth/2, roomY+roomHeight/2};
+        if (numberRooms == 0)
+        {
+            node.roomType = 1;
+        }
+        else if (numberRooms == 1)
+        {
+            node.roomType = 4;
+        }
+        else if (numberRooms == 2)
+        {          
+            node.roomType = 2; 
+        }
+        else if (rng.NextDouble() < 0.5){                    
+            node.roomType = 2;                   
+        }
+        else
+        {
+            node.roomType = 4;
+        }
         numberRooms += 1;
     }
 
@@ -284,7 +343,7 @@ public class Dungeon : MonoBehaviour
         int startX, startY;
         int endX, endY;
 
-        if (dx >= dy)
+        if (dx <= dy)
         {
             // Conectar por los laterales izquierdo/derecho
 
@@ -384,22 +443,43 @@ public class Dungeon : MonoBehaviour
     }
 
     //================================================
-    //CREATE START
+    //CREATE ROOM TYPES
     //================================================
-    private void CreateStart(BSPNode node){
+    private void CreateRoomTypes(BSPNode node){
         if(node.IsLeaf()){
             if(node.roomCenter is null){
                 return;
             }
-            if(startRoom){
-                startRoom = false;
+
+            if(node.roomType == 1){
                 solution[node.roomCenter[1],node.roomCenter[0]] = 1;
-                return;
             }
+            else if (node.roomType == 2)
+            {
+                ChangeNCells(node,rng.Next(2,4),node.roomType);
+            }
+            else if (node.roomType == 4)
+            {
+                ChangeNCells(node,rng.Next(1,3),node.roomType);
+            }
+
             return;
         }
 
-        CreateStart(node.childLeft);
-        CreateStart(node.childRight);
+        CreateRoomTypes(node.childLeft);
+        CreateRoomTypes(node.childRight);
+    }
+
+    private void ChangeNCells(BSPNode node, int n, int type)
+    {
+        int x;
+        int y;
+
+        for (int i = 0; i < n; i++)
+        {
+            x = rng.Next(node.x, node.x + node.width);
+            y = rng.Next(node.y, node.y + node.height);
+            solution[y,x] = type;
+        }
     }
 }

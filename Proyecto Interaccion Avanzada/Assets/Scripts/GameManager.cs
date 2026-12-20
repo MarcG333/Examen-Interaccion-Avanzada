@@ -1,8 +1,11 @@
 using UnityEngine;
 using System.Collections;
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
+    public TMP_Text coinCounter;
+    private int nCoins;
     public Dungeon dungeon;
     [SerializeField] private Player player;
     private Transform playerTransform;
@@ -57,8 +60,16 @@ public class GameManager : MonoBehaviour
     }
 
     public void Reset(){
+        nCoins = 0;
+        coinCounter.text = "Coins = " + nCoins;
         gameState.Reset();
         UpdateVisuals();
+    }
+
+    public void IncreaseCoins()
+    {
+        nCoins++;
+        coinCounter.text = "Coins = " + nCoins;
     }
 
     public void UpdateVisuals(){
