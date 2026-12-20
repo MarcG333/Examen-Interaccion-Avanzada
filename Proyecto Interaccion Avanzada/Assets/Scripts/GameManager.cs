@@ -4,10 +4,19 @@ using TMPro;
 
 public class GameManager : MonoBehaviour
 {
-    public TMP_Text coinCounter;
+    [Header("Canvas")]
+    public TMP_Text healthText;
+    public TMP_Text killsText;
+    public TMP_Text coinText;
     private int nCoins;
+    private int nKills;
+    private int health;
+
+    [Header("Objetos")]
     public Dungeon dungeon;
     [SerializeField] private Player player;
+    [SerializeField] private int maxHealth;
+    public GameObject sword;
     private Transform playerTransform;
 
     private GameState gameState;
@@ -52,7 +61,18 @@ public class GameManager : MonoBehaviour
 
         if (action != null)
         {
-            forwardModel.Play(gameState, action);
+            Debug.Log(action);
+            if(action.GetActionIndx() < 5)//Moving
+            {
+                Debug.Log("Move");
+                forwardModel.Play(gameState, action);
+            }
+            else//Attack
+            {
+                Debug.Log("Attack");
+                StartCoroutine(Attack(action.GetActionIndx()));
+            }
+            
 
             UpdateVisuals();
         }
@@ -61,17 +81,66 @@ public class GameManager : MonoBehaviour
 
     public void Reset(){
         nCoins = 0;
-        coinCounter.text = "Coins = " + nCoins;
+        nKills = 0;
+        health = maxHealth;
+
+        coinText.text = "Coins = " + nCoins;
+        healthText.text = "Health = " + health;
+        killsText.text = "Kills = " + nKills;
         gameState.Reset();
         UpdateVisuals();
     }
 
+    //================================================
+    //ATTACK
+    //================================================
+    private IEnumerator Attack(int actionIndx)
+    {
+        //Obtener la posicion
+        int[,] directions = new int[,] {{0,-1}, {1,0}, {0,1}, {-1,0}};
+        int[] pos = gameState.GetPlyPosition();
+        int row = pos[0] + directions[actionIndx-5,1];
+        int col = pos[1] + directions[actionIndx-5,0];
+        Vector3 position = gameState.dungeon.GetWorldPosition(row, col);
+        position = new Vector3(position.x, position.y, -1);
+
+        //Instanciar la espada
+        GameObject swordObj = Instantiate(
+            sword,
+            position,
+            Quaternion.identity
+        );
+
+        yield return new WaitForSeconds(0.5f);
+
+        //Borrar la espada
+        Destroy(swordObj);
+    }
+
+    //================================================
+    //UPDATE COUNTERS
+    //================================================
     public void IncreaseCoins()
     {
         nCoins++;
-        coinCounter.text = "Coins = " + nCoins;
+        coinText.text = "Coins = " + nCoins;
     }
 
+    public void DecreaseHealth()
+    {
+        health--;
+        healthText.text = "Health = " + health;
+    }
+
+    public void IncreaseKillCount()
+    {
+        nKills++;
+        killsText.text = "Kills = " + nKills;
+    }
+
+    //================================================
+    //UPDATE VISUALS
+    //================================================
     public void UpdateVisuals(){
         int[] pos = gameState.GetPlyPosition();
         int row = pos[0];

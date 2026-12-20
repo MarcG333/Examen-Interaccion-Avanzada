@@ -29,12 +29,22 @@ public class Observation
         Action down = new Action();
         Action left = new Action();
 
+        Action upArrow = new Action();
+        Action rightArrow = new Action();
+        Action downArrow = new Action();
+        Action leftArrow = new Action();
+
         up.SetUp();
         right.SetRight();
         down.SetDown(); 
         left.SetLeft();
 
-        return new Action[] {up, right, down, left};
+        upArrow.SetUpArrow();
+        rightArrow.SetRightArrow();
+        downArrow.SetDownArrow();
+        leftArrow.SetLeftArrow();
+
+        return new Action[] {up, right, down, left, upArrow, rightArrow, downArrow, leftArrow};
     }
 
     public int GetNumberActions(){

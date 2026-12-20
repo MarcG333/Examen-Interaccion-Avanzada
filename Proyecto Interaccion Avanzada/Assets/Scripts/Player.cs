@@ -27,6 +27,26 @@ public class Player : MonoBehaviour
             return listActions[3]; // Left
         }
 
+        if (Input.GetKeyDown(KeyCode.UpArrow))
+        {
+            return listActions[4]; // Up
+        }
+
+        if (Input.GetKeyDown(KeyCode.RightArrow))
+        {
+            return listActions[5]; // Right
+        }
+
+        if (Input.GetKeyDown(KeyCode.DownArrow))
+        {
+            return listActions[6]; // Down
+        }
+
+        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        {
+            return listActions[7]; // Left
+        }
+
         return null;
     }
 
@@ -36,6 +56,12 @@ public class Player : MonoBehaviour
         {
             GameObject obj = collision.gameObject;
             gameManager.IncreaseCoins();
+            Destroy(obj);
+        }
+        else if (collision.CompareTag("Enemy"))
+        {
+            GameObject obj = collision.gameObject;
+            gameManager.DecreaseHealth();
             Destroy(obj);
         }
     }
