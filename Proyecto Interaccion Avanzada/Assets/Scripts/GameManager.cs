@@ -17,8 +17,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Player player;
     [SerializeField] private int maxHealth;
     public GameObject sword;
+    private bool attacking;
     private Transform playerTransform;
 
+    [Header("Managers")]
+    public SceneLoader sceneLoader;
     private GameState gameState;
     private ForwardModel forwardModel;
 
@@ -28,6 +31,7 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         run = true;
+        attacking = false;
 
         dungeon.GenerateDungeon();
 
@@ -69,8 +73,11 @@ public class GameManager : MonoBehaviour
             }
             else//Attack
             {
-                Debug.Log("Attack");
-                StartCoroutine(Attack(action.GetActionIndx()));
+                if (!attacking)
+                {
+                    Debug.Log("Attack");
+                    StartCoroutine(Attack(action.GetActionIndx()));
+                }
             }
             
 
@@ -84,7 +91,7 @@ public class GameManager : MonoBehaviour
         nKills = 0;
         health = maxHealth;
 
-        coinText.text = "Coins = " + nCoins;
+        coinText.text = "Coins = " + nCoins + "/" + gameState.dungeon.totalCoins;
         healthText.text = "Health = " + health;
         killsText.text = "Kills = " + nKills;
         gameState.Reset();
@@ -96,6 +103,8 @@ public class GameManager : MonoBehaviour
     //================================================
     private IEnumerator Attack(int actionIndx)
     {
+        attacking = true;
+
         //Obtener la posicion
         int[,] directions = new int[,] {{0,-1}, {1,0}, {0,1}, {-1,0}};
         int[] pos = gameState.GetPlyPosition();
@@ -115,6 +124,8 @@ public class GameManager : MonoBehaviour
 
         //Borrar la espada
         Destroy(swordObj);
+
+        attacking = false;
     }
 
     //================================================
@@ -123,13 +134,21 @@ public class GameManager : MonoBehaviour
     public void IncreaseCoins()
     {
         nCoins++;
-        coinText.text = "Coins = " + nCoins;
+        coinText.text = "Coins = " + nCoins + "/" + gameState.dungeon.totalCoins;
+        if (nCoins == gameState.dungeon.totalCoins)
+        {
+            sceneLoader.LoadScene("Victory");
+        }
     }
 
     public void DecreaseHealth()
     {
         health--;
         healthText.text = "Health = " + health;
+        if(health <= 0)
+        {
+            sceneLoader.LoadScene("Defeat");
+        }
     }
 
     public void IncreaseKillCount()

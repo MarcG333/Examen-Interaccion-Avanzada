@@ -30,6 +30,9 @@ public class Dungeon : MonoBehaviour
     private System.Random rng;
     private int numberRooms;
 
+    public int totalCoins;
+    public int totalEnemies;
+
     public void GenerateDungeon(){
         cell = Generate();
     }
@@ -147,6 +150,8 @@ public class Dungeon : MonoBehaviour
         //Inicializar variables
         numberRooms = 0;
         rng = new System.Random();
+        totalCoins = 0;
+        totalEnemies = 0;
         
         solution = new int[numberRows, numberCols];
         for (int y = 0; y < numberRows; y++)
@@ -272,7 +277,7 @@ public class Dungeon : MonoBehaviour
         {          
             node.roomType = 2; 
         }
-        else if (rng.NextDouble() < 0.5){                    
+        else if (rng.NextDouble() < 0.4){                    
             node.roomType = 2;                   
         }
         else
@@ -456,11 +461,15 @@ public class Dungeon : MonoBehaviour
             }
             else if (node.roomType == 2)
             {
-                ChangeNCells(node,rng.Next(2,4),node.roomType);
+                int randomNumber = rng.Next(2,4);
+                totalCoins += randomNumber;
+                ChangeNCells(node,randomNumber,node.roomType);
             }
             else if (node.roomType == 4)
             {
-                ChangeNCells(node,rng.Next(1,3),node.roomType);
+                int randomNumber = rng.Next(2,4);
+                totalEnemies += randomNumber;
+                ChangeNCells(node,randomNumber,node.roomType);
             }
 
             return;
@@ -477,8 +486,15 @@ public class Dungeon : MonoBehaviour
 
         for (int i = 0; i < n; i++)
         {
-            x = rng.Next(node.x, node.x + node.width);
-            y = rng.Next(node.y, node.y + node.height);
+            while (true)
+            {
+                x = rng.Next(node.x, node.x + node.width);
+                y = rng.Next(node.y, node.y + node.height);
+                if (solution[y,x] == 0)
+                {
+                    break;
+                }
+            }
             solution[y,x] = type;
         }
     }
