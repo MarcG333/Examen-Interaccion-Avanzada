@@ -26,6 +26,9 @@ public class GameManager : MonoBehaviour
     private GameState gameState;
     private ForwardModel forwardModel;
 
+    private float time;
+    private int nEnemies;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -46,6 +49,9 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {   
+
+        time += Time.deltaTime;
+
         if(gameState.IsTerminal()){
             if(gameState.Win()){
                 Debug.Log("Win");
@@ -85,6 +91,8 @@ public class GameManager : MonoBehaviour
         nCoins = 0;
         nKills = 0;
         health = maxHealth;
+        time = 0;
+        nEnemies = gameState.dungeon.enemies.Count;
 
         coinText.text = "Coins = " + nCoins + "/" + gameState.dungeon.totalCoins;
         healthText.text = "Health = " + health;
@@ -132,6 +140,15 @@ public class GameManager : MonoBehaviour
         coinText.text = "Coins = " + nCoins + "/" + gameState.dungeon.totalCoins;
         if (nCoins == gameState.dungeon.totalCoins)
         {
+            float enemiKillsPercent = 0;
+            if (nKills > 0)
+            {
+                enemiKillsPercent = (float)nKills/(float)nEnemies;
+            }
+
+            DataNode dataNode = new DataNode(time, enemiKillsPercent, true);
+            Data.allData.Add(dataNode);
+            Debug.Log("Datos guardados: " + Data.allData.Count);
             sceneLoader.LoadScene("Victory");
         }
     }
@@ -142,6 +159,15 @@ public class GameManager : MonoBehaviour
         healthText.text = "Health = " + health;
         if(health <= 0)
         {
+            float enemiKillsPercent = 0;
+            if (nKills > 0)
+            {
+                enemiKillsPercent = (float)nKills/(float)nEnemies;
+            }
+             
+            DataNode dataNode = new DataNode(time, enemiKillsPercent, false);
+            Data.allData.Add(dataNode);
+            Debug.Log("Datos guardados: " + Data.allData.Count);
             sceneLoader.LoadScene("Defeat");
         }
     }
