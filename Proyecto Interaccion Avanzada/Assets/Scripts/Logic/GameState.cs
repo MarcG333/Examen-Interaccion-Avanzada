@@ -16,7 +16,7 @@ public class GameState
         SetInitialPlyPos();
     }
 
-    //Setea las posiciones del goal y player a las iniciales
+    //Setea las posiciones del player a las iniciales
     private void SetInitialPlyPos(){
         for(int row = 0; row < dungeon.numberRows; row++){
             for(int col = 0; col < dungeon.numberCols; col++){

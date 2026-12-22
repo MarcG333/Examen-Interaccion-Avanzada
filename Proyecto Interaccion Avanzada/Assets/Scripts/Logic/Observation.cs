@@ -19,6 +19,11 @@ public class Observation
         return new int[] { rowPly, colPly };
     }
 
+    public bool IsValid(int row, int col)
+    {
+        return dungeon.IsValidPosition(row, col);
+    }
+
     public int[] GetMazeSize(){
         return new int[] { dungeon.numberRows, dungeon.numberCols };;
     }

@@ -16,6 +16,7 @@ public class Sword : MonoBehaviour
         {
             GameObject obj = collision.gameObject;
             gameManager.IncreaseKillCount();
+            gameManager.dungeon.enemies.Remove(obj.GetComponent<Enemy>());
             Destroy(obj);
         }
     }

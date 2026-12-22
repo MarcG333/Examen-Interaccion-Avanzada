@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7417589338943504022}
   - component: {fileID: 5343145533710846192}
   - component: {fileID: 8189492573025807983}
+  - component: {fileID: 8046815573650736984}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Enemy
@@ -139,3 +140,15 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.9, y: 0.9}
   m_EdgeRadius: 0
+--- !u!114 &8046815573650736984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850648079124880370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 010f30bdf4f754c48818c5a3a5c145d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Enemy

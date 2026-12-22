@@ -22,15 +22,13 @@ public class GameManager : MonoBehaviour
 
     [Header("Managers")]
     public SceneLoader sceneLoader;
+    public EnemyManager enemyManager;
     private GameState gameState;
     private ForwardModel forwardModel;
-
-    private bool run;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        run = true;
         attacking = false;
 
         dungeon.GenerateDungeon();
@@ -38,6 +36,7 @@ public class GameManager : MonoBehaviour
         gameState = new GameState(dungeon);
         forwardModel = new ForwardModel();
         playerTransform = player.GetComponent<Transform>();
+        enemyManager.StartEnemyManager(gameState,forwardModel);
 
         dungeon.PrintDungeon();
 
@@ -47,10 +46,6 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {   
-        if(!run){
-            return;
-        }
-
         if(gameState.IsTerminal()){
             if(gameState.Win()){
                 Debug.Log("Win");

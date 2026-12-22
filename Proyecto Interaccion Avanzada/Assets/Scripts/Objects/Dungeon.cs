@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -32,6 +33,7 @@ public class Dungeon : MonoBehaviour
 
     public int totalCoins;
     public int totalEnemies;
+    public List<Enemy> enemies;
 
     public void GenerateDungeon(){
         cell = Generate();
@@ -126,11 +128,16 @@ public class Dungeon : MonoBehaviour
                         Vector3 position = GetWorldPosition(y, x);
                         position = new Vector3(position.x, position.y, -1);
 
-                        Instantiate(
+                        GameObject enemyObj = Instantiate(
                             enemy,
                             position,
                             Quaternion.identity
                         );
+
+                        Enemy enemyInst = enemyObj.GetComponent<Enemy>();
+
+                        enemyInst.SetPosition(y,x);
+                        enemies.Add(enemyInst);
                     }
 
                 }
@@ -152,6 +159,7 @@ public class Dungeon : MonoBehaviour
         rng = new System.Random();
         totalCoins = 0;
         totalEnemies = 0;
+        enemies = new List<Enemy> {};
         
         solution = new int[numberRows, numberCols];
         for (int y = 0; y < numberRows; y++)
