@@ -1472,6 +1472,10 @@ PrefabInstance:
       propertyPath: gameManager
       value: 
       objectReference: {fileID: 1523037659}
+    - target: {fileID: 570977567713957411, guid: ed51a03bbfde3fd4cb68fddb88ee5c64, type: 3}
+      propertyPath: movement.m_Name
+      value: Movement
+      objectReference: {fileID: 0}
     - target: {fileID: 5646799636527852338, guid: ed51a03bbfde3fd4cb68fddb88ee5c64, type: 3}
       propertyPath: m_Name
       value: Player

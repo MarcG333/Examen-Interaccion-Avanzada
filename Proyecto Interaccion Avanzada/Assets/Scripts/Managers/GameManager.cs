@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using TMPro;
+using UnityEngine.InputSystem;
 
 public class GameManager : MonoBehaviour
 {
@@ -49,7 +50,6 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {   
-
         time += Time.deltaTime;
 
         if(gameState.IsTerminal()){
@@ -67,20 +67,18 @@ public class GameManager : MonoBehaviour
         if (action != null)
         {
             Debug.Log(action);
-            if(action.GetActionIndx() < 5)//Moving
+
+            if (action.GetActionIndx() < 5)
             {
-                Debug.Log("Move");
                 forwardModel.Play(gameState, action);
             }
-            else//Attack
+            else
             {
                 if (!attacking)
                 {
-                    Debug.Log("Attack");
                     StartCoroutine(Attack(action.GetActionIndx()));
                 }
             }
-            
 
             UpdateVisuals();
         }
