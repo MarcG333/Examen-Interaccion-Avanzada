@@ -5,11 +5,16 @@ using System.Collections.Generic;
 public class DataManager : MonoBehaviour
 {
     [Header("Canvas")]
-    public TMP_Text dataText;
+    /*public List<List<TMP_Text>> dataTable = new List<List<TMP_Text>> {};
+    public List<List<TMP_Text>> calculationsTable = new List<List<TMP_Text>> {};*/
+    public GameObject dataRowPrefab;
+    public GameObject calculationsRowPrefab;
+    public Transform dataTableContent;
+    public Transform calculationsTableContent;
 
-    private List<float> times = new List<float> {};
-    private List<float> enemiesPercentages = new List<float> {};
-    private List<float> victories = new List<float> {};
+    private List<double> times = new List<double> {};
+    private List<double> enemiesPercentages = new List<double> {};
+    private List<double> victories = new List<double> {};
 
     //================================================
     //PUT DATA ON CANVAS
@@ -18,11 +23,40 @@ public class DataManager : MonoBehaviour
     {
         SetData();
 
-        float time = MeanTime();
-        float enemiesPercentage = MeanEnemiesPercentage()*100;
-        float victories = MeanVictories()*100;
+        double[] time = CalculateAll(times);
+        double[] enemiesPercentage = CalculateAll(enemiesPercentages);
+        double[] victory = CalculateAll(victories);
 
-        dataText.text = "Time: " + time + "\nEnemiesKilled: " + enemiesPercentage + "%\nVictories: " + victories + "%";
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject newRow = Instantiate(calculationsRowPrefab, calculationsTableContent);
+            TMP_Text[] cells = newRow.GetComponentsInChildren<TMP_Text>();
+
+            switch (i)
+            {
+                case 0: // Time
+                    cells[0].text = "Time";
+                    cells[1].text = time[0].ToString("F2") + "s";
+                    cells[2].text = time[1].ToString("F2") + "s - "
+                                + time[2].ToString("F2") + "s";
+                    break;
+
+                case 1: // Enemies
+                    cells[0].text = "Enemies";
+                    cells[1].text = (enemiesPercentage[0] * 100).ToString("F2") + "%";
+                    cells[2].text = (enemiesPercentage[1] * 100).ToString("F2") + "% - "
+                                + (enemiesPercentage[2] * 100).ToString("F2") + "%";
+                    break;
+
+                case 2: // Victories
+                    cells[0].text = "Victories";
+                    cells[1].text = (victory[0] * 100).ToString("F2") + "%";
+                    cells[2].text = (victory[1] * 100).ToString("F2") + "% - "
+                                + (victory[2] * 100).ToString("F2") + "%";
+                    break;
+            }
+            
+        }
     }
 
     //================================================
@@ -30,6 +64,7 @@ public class DataManager : MonoBehaviour
     //================================================
     private void SetData()
     {
+        int counter = 0;
         foreach(DataNode node in Data.allData)
         {            
             times.Add(node.time);
@@ -42,57 +77,31 @@ public class DataManager : MonoBehaviour
             {
                 victories.Add(0);
             }
+
+            GameObject newRow = Instantiate(dataRowPrefab, dataTableContent);
+            TMP_Text[] cells = newRow.GetComponentsInChildren<TMP_Text>();
+            cells[0].text = counter.ToString();
+            cells[1].text = node.time.ToString("F2") + "s";
+            cells[2].text = (node.enemyPercentage*100).ToString("F2") + "%";
+            cells[3].text = node.victory.ToString();
+
+            counter++;
         }
     }
 
     //================================================
-    //
-    //CALCULATE THINGS
-    //
+    //CALCULATE MEAN AND INTERVAL
     //================================================
-
-    private float MeanTime()
+    private double[] CalculateAll(List<double> list)
     {
-        float meanTime = 0;
-        int counter = 0;
+        double[] result = new double[3];
 
-        foreach (float time in times)
-        {
-            meanTime += time;
-            counter++;
-        }
+        Statistics.ConfidenceInterval(list, out double lower, out double upper, out double mean);
 
-        meanTime /= counter;
-        return meanTime;
-    }
+        result[0] = mean;
+        result[1] = lower;
+        result[2] = upper;
 
-    private float MeanEnemiesPercentage()
-    {
-        float meanEnemiesPercentage = 0;
-        int counter = 0;
-
-        foreach (float enemies in enemiesPercentages)
-        {
-            meanEnemiesPercentage += enemies;
-            counter++;
-        }
-
-        meanEnemiesPercentage /= counter;
-        return meanEnemiesPercentage;
-    }
-
-    private float MeanVictories()
-    {
-        float meanVictories = 0;
-        int counter = 0;
-
-        foreach (float victory in victories)
-        {
-            meanVictories += victory;
-            counter++;
-        }
-
-        meanVictories /= counter;
-        return meanVictories;
+        return result;
     }
 }

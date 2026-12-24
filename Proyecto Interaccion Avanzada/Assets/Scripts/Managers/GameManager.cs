@@ -9,6 +9,8 @@ public class GameManager : MonoBehaviour
     public TMP_Text healthText;
     public TMP_Text killsText;
     public TMP_Text coinText;
+    public TMP_Text timeText;
+
     private int nCoins;
     private int nKills;
     private int health;
@@ -51,6 +53,8 @@ public class GameManager : MonoBehaviour
     void Update()
     {   
         time += Time.deltaTime;
+
+        timeText.text = "Time = " + Mathf.Round(time);
 
         if(gameState.IsTerminal()){
             if(gameState.Win()){
